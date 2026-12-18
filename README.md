@@ -16,7 +16,8 @@ fdo-voucher push    (-key KEY.pem | -token TOKEN) (-to DID | -url URL) [-pin SHA
   of each key), entry signature check. PEM (`OWNERSHIP VOUCHER`, or the older
   `FDO OWNERSHIP VOUCHER`) or raw CBOR.
 - **resolve**: a `did:web` (fetches the DID document) or `did:key`: key type,
-  SPKI SHA-256, did:key form, `FDOVoucherRecipient` / `FDOVoucherHolder` URLs.
+  SPKI SHA-256, did:key form, `FDOVoucherRecipient` / `FDOVoucherHolder` URLs,
+  display name (`fido-device-onboarding.name`) if the document has one.
 - **extend**: signs the voucher over from its current owner (`-key` must be the
   last owner key, checked first) to the next owner, given as a DID or a public
   key / certificate PEM. Writes PEM.

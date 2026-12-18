@@ -238,6 +238,7 @@ func cmdInspect(args []string) error {
 
 type resolved struct {
 	DID          string  `json:"did"`
+	Name         string  `json:"name,omitempty"`
 	Key          keyInfo `json:"key"`
 	VoucherPush  string  `json:"voucher_recipient_url,omitempty"`
 	VoucherPull  string  `json:"voucher_holder_url,omitempty"`
@@ -251,7 +252,7 @@ func resolveDID(didURI, pin string) (*resolved, crypto.PublicKey, error) {
 	if err != nil {
 		return nil, nil, fmt.Errorf("resolving %s: %w", didURI, err)
 	}
-	r := &resolved{DID: didURI, Key: describeKey(res.PublicKey), VoucherPush: res.VoucherRecipientURL}
+	r := &resolved{DID: didURI, Name: res.Name, Key: describeKey(res.PublicKey), VoucherPush: res.VoucherRecipientURL}
 	if strings.HasPrefix(didURI, "did:web:") {
 		r.ResolvedFrom, _ = did.WebDIDToURL(didURI)
 	}
@@ -292,6 +293,9 @@ func cmdResolve(args []string) error {
 		return printJSON(r)
 	}
 	fmt.Printf("DID:               %s\n", r.DID)
+	if r.Name != "" {
+		fmt.Printf("Name:              %s\n", r.Name)
+	}
 	if r.ResolvedFrom != "" {
 		fmt.Printf("Document:          %s\n", r.ResolvedFrom)
 	}
