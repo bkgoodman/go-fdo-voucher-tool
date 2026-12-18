@@ -1,0 +1,47 @@
+# fdo-voucher
+
+Inspect, sign over and push FDO ownership vouchers, addressing the next owner
+by DID (FDO Voucher Transfer). A small CLI on the go-fdo library (`go-fdo`
+submodule) for manufacturers, resellers and voucher services.
+
+```text
+fdo-voucher inspect [-json] VOUCHER
+fdo-voucher resolve [-json] [-pin SHA256] DID
+fdo-voucher extend  -key OWNER.pem -to DID|PUB.pem [-pin SHA256] [-o OUT] [-json] VOUCHER
+fdo-voucher push    (-key KEY.pem | -token TOKEN) (-to DID | -url URL) [-pin SHA256]
+                    [-serial S] [-model M] [-json] VOUCHER
+```
+
+- **inspect**: GUID, device info, manufacturer key, owner chain (SPKI SHA-256
+  of each key), entry signature check. PEM (`OWNERSHIP VOUCHER`, or the older
+  `FDO OWNERSHIP VOUCHER`) or raw CBOR.
+- **resolve**: a `did:web` (fetches the DID document) or `did:key`: key type,
+  SPKI SHA-256, did:key form, `FDOVoucherRecipient` / `FDOVoucherHolder` URLs.
+- **extend**: signs the voucher over from its current owner (`-key` must be the
+  last owner key, checked first) to the next owner, given as a DID or a public
+  key / certificate PEM. Writes PEM.
+- **push**: multipart POST of the PEM voucher to the DID's
+  `FDOVoucherRecipient` (or `-url`). Authenticates with FDOKeyAuth using
+  `-key` (with a DID, the receiver must also prove it holds the DID key) or a
+  bearer `-token`. Refuses a voucher not signed over to the DID's key. Failures
+  report the HTTP status (`-json`: `status_code`).
+- **-pin**: expected SHA-256 of the key's DER SubjectPublicKeyInfo
+  (`openssl pkey -pubin -outform DER | sha256sum`); any other key is refused.
+
+TLS certificates are not verified (vouchers carry their own signatures; pin
+the key instead).
+
+## Example: a reseller hands a voucher to a customer
+
+```bash
+fdo-voucher resolve did:web:orchestrator.example.com
+fdo-voucher extend -key reseller.pem -to did:web:orchestrator.example.com -o out.fdoov in.fdoov
+fdo-voucher push   -key reseller.pem -to did:web:orchestrator.example.com -serial SN123 out.fdoov
+```
+
+## Build
+
+```bash
+git submodule update --init
+CGO_ENABLED=0 go build -o fdo-voucher .     # Go 1.25
+```
