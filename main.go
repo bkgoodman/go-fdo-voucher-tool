@@ -36,7 +36,7 @@ Usage:
   fdo-voucher resolve [-json] DID
   fdo-voucher extend  -key OWNER.pem -to DID|PUB.pem [-pin SHA256] [-o OUT] [-json] VOUCHER
   fdo-voucher push    (-key KEY.pem | -token TOKEN) (-to DID | -url URL) [-pin SHA256]
-                      [-serial S] [-model M] [-json] VOUCHER
+                      [-serial S] [-model M] [-order O] [-reference R] [-json] VOUCHER
 
   inspect  GUID, device info, manufacturer key, owner chain of a voucher (PEM or CBOR)
   resolve  public key (SPKI SHA-256, did:key) and voucher push URL of a did:web / did:key
@@ -432,6 +432,8 @@ func cmdPush(args []string) error {
 	pin := fs.String("pin", "", "expected SPKI SHA-256 of the owner (DID) key")
 	serial := fs.String("serial", "", "serial number form field")
 	model := fs.String("model", "", "model number form field")
+	order := fs.String("order", "", "order number form field (the seller's order)")
+	reference := fs.String("reference", "", "reference form field (the purchaser's reference, e.g. PO number)")
 	asJSON := fs.Bool("json", false, "JSON output")
 	path, err := oneArg(fs, args, "voucher")
 	if err != nil {
@@ -467,7 +469,7 @@ func cmdPush(args []string) error {
 		return fmt.Errorf("%s has no FDOVoucherRecipient service; use -url", *to)
 	}
 	res := pushResult{GUID: hex.EncodeToString(v.Header.Val.GUID[:]), URL: dest, Auth: "bearer"}
-	err = push(v, dest, *keyFile, *token, serverKey, *serial, *model)
+	err = push(v, dest, *keyFile, *token, serverKey, transfer.VoucherInfo{SerialNumber: *serial, ModelNumber: *model, OrderNumber: *order, Reference: *reference})
 	if *keyFile != "" {
 		res.Auth = "fdokeyauth"
 	}
@@ -501,7 +503,8 @@ func mustOwner(v *fdo.Voucher) crypto.PublicKey {
 	return pub
 }
 
-func push(v *fdo.Voucher, dest, keyFile, token string, serverKey crypto.PublicKey, serial, model string) error {
+// info carries the optional form fields (serial, model, order, reference).
+func push(v *fdo.Voucher, dest, keyFile, token string, serverKey crypto.PublicKey, info transfer.VoucherInfo) error {
 	if keyFile != "" {
 		key, err := loadPrivateKey(keyFile)
 		if err != nil {
@@ -527,15 +530,11 @@ func push(v *fdo.Voucher, dest, keyFile, token string, serverKey crypto.PublicKe
 	if err != nil {
 		return err
 	}
+	info.GUID, info.DeviceInfo = hex.EncodeToString(v.Header.Val.GUID[:]), v.Header.Val.DeviceInfo
 	data := &transfer.VoucherData{
-		VoucherInfo: transfer.VoucherInfo{
-			GUID:         hex.EncodeToString(v.Header.Val.GUID[:]),
-			DeviceInfo:   v.Header.Val.DeviceInfo,
-			SerialNumber: serial,
-			ModelNumber:  model,
-		},
-		Voucher: v,
-		Raw:     raw,
+		VoucherInfo: info,
+		Voucher:     v,
+		Raw:         raw,
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()

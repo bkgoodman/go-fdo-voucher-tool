@@ -9,7 +9,7 @@ fdo-voucher inspect [-json] VOUCHER
 fdo-voucher resolve [-json] [-pin SHA256] DID
 fdo-voucher extend  -key OWNER.pem -to DID|PUB.pem [-pin SHA256] [-o OUT] [-json] VOUCHER
 fdo-voucher push    (-key KEY.pem | -token TOKEN) (-to DID | -url URL) [-pin SHA256]
-                    [-serial S] [-model M] [-json] VOUCHER
+                    [-serial S] [-model M] [-order O] [-reference R] [-json] VOUCHER
 ```
 
 - **inspect**: GUID, device info, manufacturer key, owner chain (SPKI SHA-256
@@ -25,7 +25,10 @@ fdo-voucher push    (-key KEY.pem | -token TOKEN) (-to DID | -url URL) [-pin SHA
   `FDOVoucherRecipient` (or `-url`). Authenticates with FDOKeyAuth using
   `-key` (with a DID, the receiver must also prove it holds the DID key) or a
   bearer `-token`. Refuses a voucher not signed over to the DID's key. Failures
-  report the HTTP status (`-json`: `status_code`).
+  report the HTTP status (`-json`: `status_code`). Optional form fields:
+  `-serial`, `-model`, and sales metadata `-order` (the seller's order
+  number) and `-reference` (the purchaser's reference, e.g. a PO number), which
+  the receiver may use to match the machine to an order (not signed).
 - **-pin**: expected SHA-256 of the key's DER SubjectPublicKeyInfo
   (`openssl pkey -pubin -outform DER | sha256sum`); any other key is refused.
 
