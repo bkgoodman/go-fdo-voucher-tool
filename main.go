@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: (C) 2026 Dell Technologies
 // SPDX-License-Identifier: Apache 2.0
 
-// fdo-voucher: inspect, sign over (extend) and push FDO ownership vouchers,
+// fdo-voucher-tool: inspect, sign over (extend) and push FDO ownership vouchers,
 // addressing the next owner by DID (FDO Voucher Transfer).
 package main
 
@@ -29,14 +29,14 @@ import (
 	"github.com/fido-device-onboard/go-fdo/transfer"
 )
 
-const usage = `fdo-voucher: inspect, sign over and push FDO ownership vouchers
+const usage = `fdo-voucher-tool: inspect, sign over and push FDO ownership vouchers
 
 Usage:
-  fdo-voucher inspect [-json] VOUCHER
-  fdo-voucher resolve [-json] DID
-  fdo-voucher extend  -key OWNER.pem -to DID|PUB.pem [-pin SHA256] [-o OUT] [-json] VOUCHER
-  fdo-voucher push    (-key KEY.pem | -token TOKEN) (-to DID | -url URL) [-pin SHA256]
-                      [-serial S] [-model M] [-order O] [-reference R] [-json] VOUCHER
+  fdo-voucher-tool inspect [-json] VOUCHER
+  fdo-voucher-tool resolve [-json] DID
+  fdo-voucher-tool extend  -key OWNER.pem -to DID|PUB.pem [-pin SHA256] [-o OUT] [-json] VOUCHER
+  fdo-voucher-tool push    (-key KEY.pem | -token TOKEN) (-to DID | -url URL) [-pin SHA256]
+                           [-serial S] [-model M] [-order O] [-reference R] [-json] VOUCHER
 
   inspect  GUID, device info, manufacturer key, owner chain of a voucher (PEM or CBOR)
   resolve  public key (SPKI SHA-256, did:key) and voucher push URL of a did:web / did:key
@@ -78,10 +78,10 @@ func main() {
 	if err != nil {
 		var ue usageError
 		if errors.As(err, &ue) {
-			fmt.Fprintf(os.Stderr, "fdo-voucher %s: %v\n", os.Args[1], err)
+			fmt.Fprintf(os.Stderr, "fdo-voucher-tool %s: %v\n", os.Args[1], err)
 			os.Exit(2)
 		}
-		fmt.Fprintf(os.Stderr, "fdo-voucher %s: %v\n", os.Args[1], err)
+		fmt.Fprintf(os.Stderr, "fdo-voucher-tool %s: %v\n", os.Args[1], err)
 		os.Exit(1)
 	}
 }

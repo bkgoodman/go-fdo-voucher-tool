@@ -1,4 +1,4 @@
-module github.com/bkgoodman/fdo-voucher
+module github.com/bkgoodman/go-fdo-voucher-tool
 
 go 1.25.0
 

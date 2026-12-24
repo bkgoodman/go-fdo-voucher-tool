@@ -1,15 +1,18 @@
-# fdo-voucher
+# go-fdo-voucher-tool
+
+Repository `github.com/bkgoodman/go-fdo-voucher-tool`, command `fdo-voucher-tool` (named like
+`go-fdo-meta-tool` / `fdo-meta-tool`; formerly `fdo-voucher`).
 
 Inspect, sign over and push FDO ownership vouchers, addressing the next owner
 by DID (FDO Voucher Transfer). A small CLI on the go-fdo library (`go-fdo`
 submodule) for manufacturers, resellers and voucher services.
 
 ```text
-fdo-voucher inspect [-json] VOUCHER
-fdo-voucher resolve [-json] [-pin SHA256] DID
-fdo-voucher extend  -key OWNER.pem -to DID|PUB.pem [-pin SHA256] [-o OUT] [-json] VOUCHER
-fdo-voucher push    (-key KEY.pem | -token TOKEN) (-to DID | -url URL) [-pin SHA256]
-                    [-serial S] [-model M] [-order O] [-reference R] [-json] VOUCHER
+fdo-voucher-tool inspect [-json] VOUCHER
+fdo-voucher-tool resolve [-json] [-pin SHA256] DID
+fdo-voucher-tool extend  -key OWNER.pem -to DID|PUB.pem [-pin SHA256] [-o OUT] [-json] VOUCHER
+fdo-voucher-tool push    (-key KEY.pem | -token TOKEN) (-to DID | -url URL) [-pin SHA256]
+                         [-serial S] [-model M] [-order O] [-reference R] [-json] VOUCHER
 ```
 
 - **inspect**: GUID, device info, manufacturer key, owner chain (SPKI SHA-256
@@ -38,14 +41,14 @@ the key instead).
 ## Example: a reseller hands a voucher to a customer
 
 ```bash
-fdo-voucher resolve did:web:orchestrator.example.com
-fdo-voucher extend -key reseller.pem -to did:web:orchestrator.example.com -o out.fdoov in.fdoov
-fdo-voucher push   -key reseller.pem -to did:web:orchestrator.example.com -serial SN123 out.fdoov
+fdo-voucher-tool resolve did:web:orchestrator.example.com
+fdo-voucher-tool extend -key reseller.pem -to did:web:orchestrator.example.com -o out.fdoov in.fdoov
+fdo-voucher-tool push   -key reseller.pem -to did:web:orchestrator.example.com -serial SN123 out.fdoov
 ```
 
 ## Build
 
 ```bash
 git submodule update --init
-CGO_ENABLED=0 go build -o fdo-voucher .     # Go 1.25
+CGO_ENABLED=0 go build -o fdo-voucher-tool .     # Go 1.25
 ```
